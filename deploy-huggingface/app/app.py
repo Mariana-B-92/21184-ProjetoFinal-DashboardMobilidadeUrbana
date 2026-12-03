@@ -16,13 +16,12 @@ import config
 from app import callbacks
 from app.data import RepositorioDados
 
-# Basemap claro SEM rotulos + camada de rotulos por cima: cartografia mais limpa
-# (os pontos coloridos passam a destacar-se sobre um fundo neutro).
-TILE_BASE = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"
-TILE_ROTULOS = ("https://{s}.basemaps.cartocdn.com/light_only_labels/"
-                "{z}/{x}/{y}{r}.png")
-TILE_ATTR = ('&copy; <a href="https://www.openstreetmap.org/copyright">'
-             'OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>')
+# Basemap cinzento claro SEM rotulos + camada de rotulos por cima (Esri, sem chave de API)
+TILE_BASE = ("https://server.arcgisonline.com/ArcGIS/rest/services/"
+             "Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
+TILE_ROTULOS = ("https://server.arcgisonline.com/ArcGIS/rest/services/"
+                "Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}")
+TILE_ATTR = ('Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ')
 CENTRO_LISBOA = [38.736, -9.142]
 
 repo = RepositorioDados()
@@ -197,8 +196,9 @@ def mapa():
         id="mapa",
         center=CENTRO_LISBOA, zoom=12,
         children=[
-            dl.TileLayer(url=TILE_BASE, attribution=TILE_ATTR),
-            dl.TileLayer(url=TILE_ROTULOS),
+            dl.TileLayer(url=TILE_BASE, attribution=TILE_ATTR,
+             maxNativeZoom=16, maxZoom=19),
+            dl.TileLayer(url=TILE_ROTULOS, maxNativeZoom=16, maxZoom=19),
             # Cada camada vive no seu pane. Os panes definem o empilhamento
             # (z-index): os realces ficam ABAIXO dos pontos base, para o clique
             # chegar sempre aos marcadores. A VISIBILIDADE e controlada por CSS
